@@ -1,0 +1,264 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classificador de Corrida</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#050505,#0d1117,#001f2f);
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:600px;
+    background:#111827;
+    border:1px solid #1f2937;
+    border-radius:25px;
+    padding:35px;
+    box-shadow:0 0 30px rgba(0,255,170,.15);
+}
+
+h1{
+    text-align:center;
+    color:#00ffaa;
+    margin-bottom:25px;
+    font-size:2rem;
+}
+
+label{
+    display:block;
+    margin-top:15px;
+    margin-bottom:8px;
+    color:white;
+    font-size:1rem;
+}
+
+input,select{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    font-size:1rem;
+    outline:none;
+}
+
+select{
+    cursor:pointer;
+}
+
+button{
+    width:100%;
+    margin-top:25px;
+    padding:16px;
+    border:none;
+    border-radius:12px;
+    background:#14b8a6;
+    color:white;
+    font-size:1.1rem;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+    background:#0ea5a5;
+}
+
+.resultado{
+    margin-top:25px;
+    background:#0b1220;
+    border-radius:15px;
+    padding:20px;
+    color:#00ffaa;
+    white-space:pre-line;
+    border:1px solid #1f2937;
+    min-height:120px;
+}
+
+.footer{
+    text-align:center;
+    color:#94a3b8;
+    margin-top:15px;
+    font-size:.9rem;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🏃 APP DE CORRIDA</h1>
+
+<label>Modo de Avaliação</label>
+<select id="modo" onchange="atualizarLabels()">
+    <option value="km/min">km/min</option>
+    <option value="m/s">m/s</option>
+</select>
+
+<label id="labelDistancia">Distância (km)</label>
+<input type="number" id="distancia" placeholder="Digite a distância">
+
+<label id="labelTempo">Tempo (minutos)</label>
+<input type="number" id="tempo" placeholder="Digite o tempo">
+
+<button onclick="analisarCorrida()">
+    ANALISAR CORRIDA
+</button>
+
+<div class="resultado" id="resultado">
+Preencha os dados e clique em "Analisar Corrida".
+</div>
+
+<div class="footer">
+Feito para corredores 🚀
+</div>
+
+</div>
+
+<script>
+
+function calcularVelocidadeMedia(distanciaKm, tempoMin){
+    return ((distanciaKm / tempoMin) * 60).toFixed(2);
+}
+
+function calcularPace(distanciaKm, tempoMin){
+    return (tempoMin / distanciaKm).toFixed(2);
+}
+
+function classificacaoKm(v){
+
+    if(v >= 18) return "Rank S";
+    if(v >= 15) return "Rank A";
+    if(v >= 12) return "Rank B";
+    if(v >= 10) return "Rank C";
+    if(v >= 8) return "Rank D";
+    if(v >= 6) return "Rank E";
+    if(v >= 3) return "Rank F";
+    if(v >= 1) return "Rank G";
+
+    return "Sem classificação";
+}
+
+function classificacaoMs(v){
+
+    if(v >= 37) return "Rank S";
+    if(v >= 29) return "Rank A";
+    if(v >= 21) return "Rank B";
+    if(v >= 13) return "Rank C";
+    if(v >= 5) return "Rank D";
+
+    return "Rank E";
+}
+
+function atualizarLabels(){
+
+    const modo = document.getElementById("modo").value;
+
+    if(modo === "km/min"){
+        document.getElementById("labelDistancia").innerText =
+        "Distância (km)";
+
+        document.getElementById("labelTempo").innerText =
+        "Tempo (minutos)";
+    }else{
+        document.getElementById("labelDistancia").innerText =
+        "Distância (metros)";
+
+        document.getElementById("labelTempo").innerText =
+        "Tempo (segundos)";
+    }
+}
+
+function analisarCorrida(){
+
+    const distancia =
+    parseFloat(document.getElementById("distancia").value);
+
+    const tempo =
+    parseFloat(document.getElementById("tempo").value);
+
+    const modo =
+    document.getElementById("modo").value;
+
+    if(isNaN(distancia) || isNaN(tempo) ||
+       distancia <= 0 || tempo <= 0){
+
+        alert("Digite apenas números válidos!");
+        return;
+    }
+
+    const resultado =
+    document.getElementById("resultado");
+
+    if(modo === "km/min"){
+
+        const velocidade =
+        calcularVelocidadeMedia(distancia,tempo);
+
+        const pace =
+        calcularPace(distancia,tempo);
+
+        const rank =
+        classificacaoKm(Number(velocidade));
+
+        resultado.innerHTML =
+`🏃 RESULTADO DA CORRIDA
+
+Velocidade Média:
+${velocidade} km/h
+
+Pace:
+${pace} min/km
+
+Classificação:
+${rank}`;
+
+    }else{
+
+        const distanciaKm =
+        distancia / 1000;
+
+        const tempoMin =
+        tempo / 60;
+
+        const velocidade =
+        calcularVelocidadeMedia(
+            distanciaKm,
+            tempoMin
+        );
+
+        const rank =
+        classificacaoMs(Number(velocidade));
+
+        resultado.innerHTML =
+`🏃 RESULTADO DA CORRIDA
+
+Velocidade Média:
+${velocidade} km/h
+
+Classificação:
+${rank}`;
+    }
+}
+
+</script>
+
+</body>
+</html>
+```
